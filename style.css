@@ -1,0 +1,50 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+#stage {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  /* Let touch and pen drive the art instead of scrolling or zooming. */
+  touch-action: none;
+}
+
+#hud {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font: 13px system-ui, sans-serif;
+  user-select: none;
+}
+
+#hud[hidden] {
+  display: none;
+}
+
+#hud button {
+  font: inherit;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  background: rgba(20, 20, 20, 0.6);
+  color: #ddd;
+  cursor: pointer;
+}
+
+#hud button.active {
+  background: rgba(240, 240, 240, 0.9);
+  color: #111;
+}
+
+#hud span {
+  color: rgba(160, 160, 160, 0.8);
+  margin-left: 6px;
+}

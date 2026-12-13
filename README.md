@@ -1,2 +1,51 @@
 # mus-versipellis
+
 the skin-changing mouse
+
+A browser art toy driven by the mouse pointer. One full-window HTML canvas,
+with switchable modes that each turn pointer movement into a different effect.
+
+## Running
+
+It's plain ES modules with no build step, but browsers won't load modules from
+`file://`, so serve the folder over HTTP:
+
+```sh
+python3 -m http.server 8000
+# or: npx serve .
+```
+
+Then open <http://localhost:8000>.
+
+## Controls
+
+- Move the pointer (mouse, pen or touch).
+- `1`–`9` or the buttons in the corner switch modes. The URL hash (`#sparks`)
+  picks the starting mode.
+- `H` hides the mode bar.
+
+## Modes
+
+- **Beetle**: a beetle walks along the path you trace, facing its direction of
+  travel.
+- **Sparks**: sparks fly in the direction you move, with speed and spread
+  following the pointer's speed.
+
+## Layout
+
+```
+index.html, style.css
+src/main.js          canvas sizing (devicePixelRatio), rAF loop, mode switching
+src/pointer.js       pointer position, velocity and heading from recent samples
+src/modes/index.js   mode registry and the mode interface
+src/modes/*.js       one file per mode
+```
+
+## Adding a mode
+
+Create `src/modes/yourmode.js` exporting a factory that returns
+`{ name, frame(ctx, pointer, dt, width, height), resize?(w, h), dispose?() }`,
+then add it to the list in `src/modes/index.js`. Drawing is in CSS pixels;
+each mode clears (or fades) the canvas itself. `pointer` exposes `x`, `y`,
+`vx`, `vy`, `speed`, `heading`, `inside`, `down` and the raw `samples` from
+the last second.
