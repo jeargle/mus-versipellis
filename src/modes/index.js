@@ -12,10 +12,12 @@
 
 import { createBeetle } from './beetle.js';
 import { createScorpion } from './scorpion.js';
+import { createSlug } from './slug.js';
 import { createSparks } from './sparks.js';
 
 export const modes = [
   { id: 'beetle', name: 'Beetle', create: createBeetle },
   { id: 'sparks', name: 'Sparks', create: createSparks },
   { id: 'scorpion', name: 'Scorpion', create: createScorpion },
+  { id: 'slug', name: 'Slug', create: createSlug },
 ];

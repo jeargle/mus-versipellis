@@ -30,6 +30,9 @@ Then open <http://localhost:8000>.
   travel.
 - **Scorpion**: a scorpion follows your path the same way, on eight legs,
   snapping its pincers, with its tail curled over its back and swaying.
+- **Slug**: a slug creeps slowly along your path, bending its body to follow
+  it, and leaves a slime trail that stays for as long as the mode is on. Where
+  the path crosses itself, the new slime goes over the old.
 - **Sparks**: sparks fly in the direction you move, with speed and spread
   following the pointer's speed.
 
@@ -39,7 +42,7 @@ Then open <http://localhost:8000>.
 index.html, style.css
 src/main.js          canvas sizing (devicePixelRatio), rAF loop, mode switching
 src/pointer.js       pointer position, velocity and heading from recent samples
-src/path-follower.js a walker that follows the traced path (used by beetle, scorpion)
+src/path-follower.js a walker that follows the traced path (used by beetle, scorpion, slug)
 src/modes/index.js   mode registry and the mode interface
 src/modes/*.js       one file per mode
 ```
@@ -56,3 +59,4 @@ the last second.
 For a creature that walks along the traced path, use `createPathFollower()`
 from `src/path-follower.js`: call `record(pointer)` and `step(dt)` each frame,
 then draw at its `x`, `y`, `heading`, using `phase` and `moving` for the gait.
+Options such as `baseSpeed`, `catchUp` and `maxSpeed` set how fast it goes.
