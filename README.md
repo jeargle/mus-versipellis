@@ -28,6 +28,8 @@ Then open <http://localhost:8000>.
 
 - **Beetle**: a beetle walks along the path you trace, facing its direction of
   travel.
+- **Scorpion**: a scorpion follows your path the same way, on eight legs,
+  snapping its pincers, with its tail curled over its back and swaying.
 - **Sparks**: sparks fly in the direction you move, with speed and spread
   following the pointer's speed.
 
@@ -37,6 +39,7 @@ Then open <http://localhost:8000>.
 index.html, style.css
 src/main.js          canvas sizing (devicePixelRatio), rAF loop, mode switching
 src/pointer.js       pointer position, velocity and heading from recent samples
+src/path-follower.js a walker that follows the traced path (used by beetle, scorpion)
 src/modes/index.js   mode registry and the mode interface
 src/modes/*.js       one file per mode
 ```
@@ -49,3 +52,7 @@ then add it to the list in `src/modes/index.js`. Drawing is in CSS pixels;
 each mode clears (or fades) the canvas itself. `pointer` exposes `x`, `y`,
 `vx`, `vy`, `speed`, `heading`, `inside`, `down` and the raw `samples` from
 the last second.
+
+For a creature that walks along the traced path, use `createPathFollower()`
+from `src/path-follower.js`: call `record(pointer)` and `step(dt)` each frame,
+then draw at its `x`, `y`, `heading`, using `phase` and `moving` for the gait.
