@@ -18,6 +18,7 @@ const DEFAULTS = {
   spacing: 8, // px between recorded waypoints
   baseSpeed: 90, // px/s when the path ahead is short
   catchUp: 0.6, // extra px/s per px of path still ahead
+  maxSpeed: Infinity, // px/s cap on the catch-up speed
   maxTurn: 7, // rad/s
   minAlign: 0.15, // slowest walking fraction while turning sharply
   stride: 22, // px travelled per full gait cycle
@@ -75,7 +76,10 @@ export function createPathFollower(options = {}) {
 
     step(dt) {
       // Speed up when the path ahead is long so it doesn't lag forever.
-      const speed = opts.baseSpeed + follower.remainingLength() * opts.catchUp;
+      const speed = Math.min(
+        opts.maxSpeed,
+        opts.baseSpeed + follower.remainingLength() * opts.catchUp,
+      );
       let budget = speed * dt;
       let travelled = 0;
 
