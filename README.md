@@ -33,6 +33,10 @@ Then open <http://localhost:8000>.
 - **Slug**: a slug creeps slowly along your path, bending its body to follow
   it, and leaves a slime trail that stays for as long as the mode is on. Where
   the path crosses itself, the new slime goes over the old.
+- **Centipede**: a centipede runs along your path, its long body bending to
+  follow the head. Its legs step in waves that ripple from head to tail, the
+  two legs of each segment half a step apart, with planted feet staying put
+  on the ground. At speed its body swings from side to side.
 - **Sparks**: sparks fly in the direction you move, with speed and spread
   following the pointer's speed.
 
@@ -42,7 +46,8 @@ Then open <http://localhost:8000>.
 index.html, style.css
 src/main.js          canvas sizing (devicePixelRatio), rAF loop, mode switching
 src/pointer.js       pointer position, velocity and heading from recent samples
-src/path-follower.js a walker that follows the traced path (used by beetle, scorpion, slug)
+src/path-follower.js a walker that follows the traced path (used by beetle, scorpion, slug, centipede)
+src/body-trail.js    where a walker's head has been, for bending long bodies (slug, centipede)
 src/modes/index.js   mode registry and the mode interface
 src/modes/*.js       one file per mode
 ```
@@ -60,3 +65,6 @@ For a creature that walks along the traced path, use `createPathFollower()`
 from `src/path-follower.js`: call `record(pointer)` and `step(dt)` each frame,
 then draw at its `x`, `y`, `heading`, using `phase` and `moving` for the gait.
 Options such as `baseSpeed`, `catchUp` and `maxSpeed` set how fast it goes.
+For a long body that bends along the path, add a `createBodyTrail()` from
+`src/body-trail.js`: call `add(x, y)` with the walker's position each frame
+and draw along the points from `spine(n)`, nose first.
