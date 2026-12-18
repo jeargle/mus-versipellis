@@ -6,12 +6,12 @@
 // canvas (see createSlimeLayer) that only ever has new slime added to it, and
 // that keeps its contents when the window is resized.
 
+import { createBodyTrail } from '../body-trail.js';
 import { createPathFollower, drawPath } from '../path-follower.js';
 
 const BACKGROUND = '#2f332c';
 const BODY_LENGTH = 66; // px, nose to tail tip
 const BODY_HALF_WIDTH = 9; // px at the widest
-const HISTORY_SPACING = 2; // px between remembered positions
 const SPINE_SAMPLES = 28;
 
 // Slime is drawn as three opaque strokes, widest first, so that every new bit
@@ -38,37 +38,21 @@ export function createSlug() {
   });
   const slime = createSlimeLayer();
 
-  // Recent positions, oldest first, for bending the body along the path.
-  const history = [];
+  // Where the head has been, for bending the body along the path.
+  const body = createBodyTrail({ length: BODY_LENGTH, spacing: 2 });
   // The last stretch of slime drawn, oldest first (see SLIME).
   let trail = [];
   let time = 0;
 
   function start(x, y) {
     slug.place(x, y);
-    // A straight body behind the starting point, pointing up the screen.
-    history.length = 0;
-    for (let d = BODY_LENGTH + 10; d >= 0; d -= HISTORY_SPACING) {
-      history.push({ x, y: y + d });
-    }
+    body.reset(x, y); // straight, pointing up the screen
     trail = [{ x, y }];
   }
 
   function remember() {
-    const last = history[history.length - 1];
-    if (Math.hypot(slug.x - last.x, slug.y - last.y) < HISTORY_SPACING) return;
-    const p = { x: slug.x, y: slug.y };
-    history.push(p);
-    // Keep a little more than one body length.
-    let len = 0;
-    for (let i = history.length - 1; i > 0; i--) {
-      len += Math.hypot(history[i].x - history[i - 1].x, history[i].y - history[i - 1].y);
-      if (len > BODY_LENGTH + 20) {
-        history.splice(0, i - 1);
-        break;
-      }
-    }
-    trail = slime.extend(trail, p);
+    const p = body.add(slug.x, slug.y);
+    if (p) trail = slime.extend(trail, p);
   }
 
   return {
@@ -89,7 +73,7 @@ export function createSlug() {
       ctx.fillRect(0, 0, width, height);
       slime.draw(ctx);
       drawPath(ctx, slug, 'rgba(200, 210, 190, 0.3)');
-      drawSlug(ctx, slug, spine(history), time);
+      drawSlug(ctx, slug, body.spine(SPINE_SAMPLES), time);
     },
 
     dispose() {
@@ -177,54 +161,6 @@ function tail(points, length) {
 }
 
 // --- Body -----------------------------------------------------------------------
-
-// Evenly spaced points along the remembered path, from the nose (index 0) back
-// to the tail tip, each with a unit tangent (tx, ty) pointing forward.
-function spine(history) {
-  const step = BODY_LENGTH / (SPINE_SAMPLES - 1);
-  const pts = [];
-  let i = history.length - 1;
-  let x = history[i].x;
-  let y = history[i].y;
-  pts.push({ x, y });
-  let want = step;
-  let walked = 0;
-  while (pts.length < SPINE_SAMPLES) {
-    let prev = history[i - 1];
-    if (!prev) {
-      // Ran out of history: continue straight back.
-      const a = pts[pts.length - 2] || { x, y: y - 1 };
-      const dx = x - a.x;
-      const dy = y - a.y;
-      const d = Math.hypot(dx, dy) || 1;
-      prev = { x: x + (dx / d) * 1000, y: y + (dy / d) * 1000 };
-    }
-    const seg = Math.hypot(prev.x - x, prev.y - y);
-    if (walked + seg >= want) {
-      const f = (want - walked) / seg;
-      x += (prev.x - x) * f;
-      y += (prev.y - y) * f;
-      pts.push({ x, y });
-      walked = 0;
-      want = step;
-    } else {
-      walked += seg;
-      x = prev.x;
-      y = prev.y;
-      i--;
-    }
-  }
-  for (let k = 0; k < pts.length; k++) {
-    const a = pts[Math.min(k + 1, pts.length - 1)];
-    const b = pts[Math.max(k - 1, 0)];
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const d = Math.hypot(dx, dy) || 1;
-    pts[k].tx = dx / d;
-    pts[k].ty = dy / d;
-  }
-  return pts;
-}
 
 // Half-width at fraction t from nose (0) to tail (1): a rounded snout, an even
 // body, and a long taper to the tail tip.

@@ -11,6 +11,7 @@
 // clear fully or leave fading trails.
 
 import { createBeetle } from './beetle.js';
+import { createCentipede } from './centipede.js';
 import { createScorpion } from './scorpion.js';
 import { createSlug } from './slug.js';
 import { createSparks } from './sparks.js';
@@ -20,4 +21,5 @@ export const modes = [
   { id: 'sparks', name: 'Sparks', create: createSparks },
   { id: 'scorpion', name: 'Scorpion', create: createScorpion },
   { id: 'slug', name: 'Slug', create: createSlug },
+  { id: 'centipede', name: 'Centipede', create: createCentipede },
 ];
